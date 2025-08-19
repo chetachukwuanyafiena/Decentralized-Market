@@ -1,0 +1,270 @@
+# Decentralized Commerce Collective Smart Contract
+A governance-driven marketplace built on the Stacks blockchain where members collaboratively manage an online store through democratic decision-making, shared treasury, and transparent commerce operations.
+
+##  Overview
+The Decentralized Commerce Collective is a smart contract that enables communities to create and manage their own marketplace cooperatively. Members can join the collective, list items for sale, make purchases, and participate in governance decisions that shape the platform's future.
+
+##  Key Features
+###  **Marketplace Functionality**
+- **Item Listing**: Members can list products with descriptions, prices, and inventory
+- **Purchase Orders**: Customers can buy items with automatic inventory management
+- **Order Fulfillment**: Merchants can update order status and track fulfillment
+- **Commission System**: 2% marketplace commission on all sales goes to collective treasury
+
+###  **Democratic Governance**
+- **Proposal System**: Members can submit proposals for collective decisions
+- **Voting Mechanism**: Token-weighted voting with configurable voting periods
+- **Treasury Management**: Community-controlled funds for collective initiatives
+- **Transparent Process**: All proposals and votes are recorded on-chain
+
+###  **Treasury Management**
+- **Membership Fees**: Entry fees contribute to collective treasury
+- **Sales Commission**: Automatic collection from marketplace transactions
+- **Democratic Spending**: Treasury withdrawals require community approval
+- **Financial Transparency**: All treasury operations are publicly auditable
+
+###  **Security Features**
+- **Input Validation**: Comprehensive validation for all user inputs
+- **Access Control**: Role-based permissions for different operations
+- **Anti-Gaming**: Protection against duplicate votes and malicious proposals
+- **Emergency Controls**: Administrative functions for critical situations
+
+##  Contract Functions
+### Membership Management
+
+#### `join-commerce-collective()`
+- **Purpose**: Join the collective as a new member
+- **Cost**: 1 STX membership fee (configurable)
+- **Returns**: `(ok true)` on success
+- **Requirements**: Must not already be a member
+
+#### `exit-commerce-collective()`
+- **Purpose**: Leave the collective and forfeit membership
+- **Returns**: `(ok true)` on success
+- **Requirements**: Must be an active member
+
+### Inventory Management
+
+#### `list-new-marketplace-item(title, description, price, quantity)`
+- **Purpose**: List a new item for sale in the marketplace
+- **Parameters**:
+  - `title`: Item name (max 50 characters)
+  - `description`: Item description (max 200 characters)
+  - `price`: Unit price in microSTX
+  - `quantity`: Available inventory
+- **Returns**: Item ID
+- **Requirements**: Must be a collective member
+
+#### `update-inventory-stock(item-id, new-stock-level)`
+- **Purpose**: Update inventory levels for owned items
+- **Requirements**: Must be the item owner
+
+#### `deactivate-marketplace-listing(item-id)`
+- **Purpose**: Deactivate an item listing
+- **Requirements**: Must be the item owner
+
+### Order Processing
+
+#### `create-purchase-order(item-id, quantity)`
+- **Purpose**: Purchase items from the marketplace
+- **Process**: 
+  1. Validates item availability
+  2. Transfers payment to merchant
+  3. Updates inventory
+  4. Collects marketplace commission
+- **Returns**: Order ID
+
+#### `update-order-fulfillment-status(order-id, status)`
+- **Purpose**: Update order fulfillment status
+- **Requirements**: Must be the merchant for the ordered item
+
+### Governance System
+
+#### `submit-governance-proposal(title, description, action-type, target-address, requested-amount, new-item-data)`
+- **Purpose**: Submit proposals for community voting
+- **Action Types**:
+  - `"treasury-withdrawal"`: Request funds from treasury
+  - `"membership-fee"`: Change membership costs
+  - `"add-item"`: Community item additions
+  - `"general"`: General proposals
+- **Requirements**: Must be a collective member
+
+#### `cast-governance-vote(proposal-id, vote-affirmative)`
+- **Purpose**: Vote on active proposals
+- **Parameters**:
+  - `proposal-id`: ID of the proposal
+  - `vote-affirmative`: true for yes, false for no
+- **Requirements**: Must be a member, one vote per proposal
+
+#### `execute-approved-proposal(proposal-id)`
+- **Purpose**: Execute proposals that have passed voting
+- **Requirements**: 
+  - Voting period must be complete
+  - More affirmative than negative votes
+  - Proposal not already executed
+
+### Query Functions (Read-Only)
+
+#### Data Retrieval
+- `get-marketplace-item-details(item-id)`: Get item information
+- `get-purchase-order-details(order-id)`: Get order information
+- `get-governance-proposal-details(proposal-id)`: Get proposal details
+- `check-collective-membership-status(user-address)`: Check membership status
+- `get-member-voting-influence(user-address)`: Get voting power
+
+#### System Status
+- `get-current-treasury-balance()`: View treasury funds
+- `get-membership-entry-cost()`: Current membership fee
+- `get-governance-voting-period()`: Voting period duration
+- `get-required-consensus-threshold()`: Consensus requirements
+
+### Administrative Functions
+
+#### `adjust-membership-entry-fee(new-fee-amount)`
+- **Purpose**: Change membership costs
+- **Requirements**: Must be contract administrator
+
+#### `modify-governance-voting-duration(new-duration-blocks)`
+- **Purpose**: Adjust voting period length
+- **Requirements**: Must be contract administrator
+
+##  Getting Started
+### Prerequisites
+- [Clarinet](https://docs.hiro.so/clarinet/) for local development
+- [Stacks Wallet](https://wallet.hiro.so/) for mainnet interactions
+- Basic understanding of Stacks and Clarity
+
+### Local Development
+1. **Clone and Setup**
+   ```bash
+   git clone <repository-url>
+   cd decentralized-commerce-collective
+   clarinet check
+   ```
+
+2. **Run Tests**
+   ```bash
+   clarinet test
+   ```
+
+3. **Deploy Locally**
+   ```bash
+   clarinet integrate
+   ```
+
+### Deployment
+1. **Testnet Deployment**
+   ```bash
+   clarinet deploy --testnet
+   ```
+
+2. **Mainnet Deployment**
+   ```bash
+   clarinet deploy --mainnet
+   ```
+
+##  Usage Examples
+### Joining the Collective
+```clarity
+;; Join as a new member
+(contract-call? .decentralized-commerce-collective join-commerce-collective)
+```
+### Listing an Item
+```clarity
+;; List a product for sale
+(contract-call? .decentralized-commerce-collective 
+  list-new-marketplace-item
+  "Handmade Pottery"
+  "Beautiful ceramic bowl made by local artisan"
+  u5000000  ;; 5 STX in microSTX
+  u10       ;; 10 items available
+)
+```
+### Making a Purchase
+```clarity
+;; Buy 2 items with ID 1
+(contract-call? .decentralized-commerce-collective 
+  create-purchase-order
+  u1  ;; item ID
+  u2  ;; quantity
+)
+```
+### Submitting a Proposal
+```clarity
+;; Propose treasury withdrawal
+(contract-call? .decentralized-commerce-collective 
+  submit-governance-proposal
+  "Marketing Campaign Fund"
+  "Request 10 STX for community marketing initiatives"
+  "treasury-withdrawal"
+  (some 'SP1234567890ABCDEF)  ;; recipient address
+  (some u10000000)           ;; 10 STX in microSTX
+  none                       ;; no item data
+)
+```
+
+### Voting on Proposals
+```clarity
+;; Vote yes on proposal ID 1
+(contract-call? .decentralized-commerce-collective 
+  cast-governance-vote
+  u1    ;; proposal ID
+  true  ;; affirmative vote
+)
+```
+##  Configuration
+### Default Settings
+- **Membership Fee**: 1 STX (1,000,000 microSTX)
+- **Voting Period**: 144 blocks (~24 hours)
+- **Consensus Threshold**: 51%
+- **Initial Voting Power**: 100 tokens per member
+- **Marketplace Commission**: 2% (1/50th)
+
+### Customization
+Administrators can adjust:
+- Membership entry fees
+- Governance voting duration
+- Emergency controls
+
+##  Security Features
+### Input Validation
+- String length validation
+- Positive amount verification
+- ID range validation
+- Optional parameter validation
+
+### Access Control
+- Membership requirements
+- Owner-only operations
+- Administrator functions
+- Voting eligibility
+
+### Anti-Gaming Measures
+- One vote per member per proposal
+- Voting period enforcement
+- Duplicate vote prevention
+- Proposal execution limits
+
+##  Error Codes
+
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | `ERR-UNAUTHORIZED-ACCESS` | Insufficient permissions |
+| u101 | `ERR-MEMBERSHIP-REQUIRED` | Must be a collective member |
+| u102 | `ERR-INSUFFICIENT-FUNDS` | Not enough STX for operation |
+| u103 | `ERR-ITEM-NOT-FOUND` | Item ID doesn't exist |
+| u104 | `ERR-PURCHASE-ORDER-NOT-FOUND` | Order ID doesn't exist |
+| u105 | `ERR-GOVERNANCE-PROPOSAL-NOT-FOUND` | Proposal ID doesn't exist |
+| u106 | `ERR-DUPLICATE-VOTE-ATTEMPT` | Already voted on proposal |
+| u107 | `ERR-VOTING-PERIOD-EXPIRED` | Voting deadline passed |
+| u108 | `ERR-PROPOSAL-INACTIVE` | Proposal is not active |
+| u109 | `ERR-INVALID-AMOUNT` | Amount must be positive |
+| u110 | `ERR-INVENTORY-INSUFFICIENT` | Not enough items in stock |
+| u111 | `ERR-ALREADY-MEMBER` | Already a collective member |
+| u112 | `ERR-ITEM-UNAVAILABLE` | Item is deactivated |
+| u113 | `ERR-TREASURY-TRANSFER-FAILED` | Treasury withdrawal failed |
+| u114 | `ERR-INVALID-RECIPIENT` | Invalid recipient address |
+| u115 | `ERR-MISSING-WITHDRAWAL-AMOUNT` | Withdrawal amount required |
+| u116 | `ERR-PROPOSAL-EXECUTION-FAILED` | Could not execute proposal |
+| u117 | `ERR-INVALID-STRING` | Invalid string input |
+| u118 | `ERR-INVALID-PRICE` | Invalid price value |
